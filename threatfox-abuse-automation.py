@@ -34,7 +34,7 @@ if response.status_code != 200:
     sys.exit(f"ThreatFox 다운로드 실패: HTTP {response.status_code} (Auth-Key를 확인하세요)")
 lines = [line for line in response.text.splitlines() if not line.startswith("#")]
 
-# IP 검사
+# 제외 대상 검사 (포트는 떼고 비교)
 def is_excluded_ip(ioc_value: str) -> bool:
     try:
         ip_str = ioc_value.split(":")[0]
@@ -53,16 +53,14 @@ for line in lines:
 
     timestamp = parts[0].strip().strip('"')
     id_ = parts[1].strip().strip('"')
-    ioc_value_raw = parts[2].strip().strip('"')
+    ioc_value = parts[2].strip().strip('"')  # ip:port는 포트까지 그대로 유지
     ioc_type = parts[3].strip().strip('"').lower()
     rest = [p.strip().strip('"') for p in parts[4:]]
 
-    ioc_value_key = ioc_value_raw.split(":")[0]
-
-    if ioc_type in valid_ioc_types and ioc_value_key not in seen_iocs:
-        if not is_excluded_ip(ioc_value_key):
-            seen_iocs.add(ioc_value_key)
-            row = [timestamp, id_, ioc_value_key, ioc_type] + rest
+    if ioc_type in valid_ioc_types and ioc_value not in seen_iocs:
+        if not is_excluded_ip(ioc_value):
+            seen_iocs.add(ioc_value)
+            row = [timestamp, id_, ioc_value, ioc_type] + rest
             filtered_data.append(row)
 
 # GitHub Actions에서 저장할 고정 경로 설정
