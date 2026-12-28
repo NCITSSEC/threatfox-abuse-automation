@@ -17,17 +17,17 @@ jobs:
 
     steps:
     - name: 리포지토리 체크아웃
-      uses: actions/checkout@v3
+      uses: actions/checkout@v6
 
     - name: Python 환경 설정
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v6
       with:
         python-version: "3.13"
 
     - name: 의존성 패키지 설치
       run: |
         python -m pip install --upgrade pip
-        pip install -r requirements.txt
+        pip install requests
 
     - name: ThreatFox IOC 데이터 수집 및 변환
       run: python threatfox-abuse-automation.py
